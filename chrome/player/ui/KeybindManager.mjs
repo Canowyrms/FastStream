@@ -52,12 +52,12 @@ export class KeybindManager extends EventEmitter {
     });
 
     this.on('VolumeUp', (e) => {
-      this.client.volume = Math.round(Math.min(this.client.volume + 0.10, 3) * 100) / 100;
+      this.client.volume += (this.client.options.volumeStepSize / 100);
       this.client.interfaceController.showControlBarTemporarily();
     });
 
     this.on('VolumeDown', (e) => {
-      this.client.volume = Math.round(Math.max(this.client.volume - 0.10, 0) * 100) / 100;
+      this.client.volume += -(this.client.options.volumeStepSize / 100);
       this.client.interfaceController.showControlBarTemporarily();
     });
 

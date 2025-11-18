@@ -41,11 +41,11 @@ export class VolumeControls extends EventEmitter {
     });
 
     DOMElements.volumeBlock.addEventListener('wheel', (e) => {
-      let delta = e.deltaY;
+      let delta = e.deltaY > 1 ? 1 : -1;
       if (!EnvUtils.isMacOS()) {
         delta = -delta;
       }
-      this.setVolume(Math.max(0, Math.min(3, this.client.volume + Utils.clamp(delta, -1, 1) * 0.01)));
+      this.setVolume(this.client.volume + (this.client.options.volumeStepSize / 100) * delta);
       e.preventDefault();
       e.stopPropagation();
     });

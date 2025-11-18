@@ -82,6 +82,7 @@ export class FastStreamClient extends EventEmitter {
       videoDaltonizerStrength: 1,
       videoZoom: 1,
       seekStepSize: 0.2,
+      volumeStepSize: 5,
       defaultQuality: 'Auto',
       toolSettings: Utils.mergeOptions(DefaultToolSettings, {}),
       videoDelay: 0,
@@ -310,6 +311,7 @@ export class FastStreamClient extends EventEmitter {
     this.options.maxSpeed = options.maxSpeed;
     this.options.maxVideoSize = options.maxVideoSize;
     this.options.seekStepSize = options.seekStepSize;
+    this.options.volumeStepSize = options.volumeStepSize;
     this.options.singleClickAction = options.singleClickAction;
     this.options.doubleClickAction = options.doubleClickAction;
     this.options.tripleClickAction = options.tripleClickAction;
