@@ -121,12 +121,14 @@ export class KeybindManager extends EventEmitter {
     });
 
     this.on('IncreasePlaybackRate', (e) => {
-      this.client.playbackRate = Math.min(this.client.playbackRate + 0.1, this.client.options.maxPlaybackRate);
+      //this.client.playbackRate = Math.min(this.client.playbackRate + 0.1, this.client.options.maxPlaybackRate);
+      this.client.playbackRate += (this.client.options.playbackRateStepSize / 100);
       this.client.interfaceController.showControlBarTemporarily();
     });
 
     this.on('DecreasePlaybackRate', (e) => {
-      this.client.playbackRate = Math.max(this.client.playbackRate - 0.1, 0.1);
+      //this.client.playbackRate = Math.max(this.client.playbackRate - 0.1, 0.1);
+      this.client.playbackRate += -(this.client.options.playbackRateStepSize / 100);
       this.client.interfaceController.showControlBarTemporarily();
     });
 

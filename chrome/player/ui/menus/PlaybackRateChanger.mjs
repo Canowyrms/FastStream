@@ -250,7 +250,7 @@ export class PlaybackRateChanger extends EventEmitter {
   }
 
   scrollToPosition() {
-    const element = this.playbackElements[Math.round(this.playbackRate * 10) - 1];
+    const element = this.playbackElements.get(this.playbackRate);
     this.speedList.scrollTop = element.offsetTop - this.speedList.clientHeight / 2 + element.clientHeight / 2;
   }
 
@@ -268,7 +268,7 @@ export class PlaybackRateChanger extends EventEmitter {
   }
 
   setupUI() {
-    const els = [];
+    const elsMap = new Map();
     const speedList = document.createElement('div');
     this.speedList = speedList;
     speedList.classList.add('rate-changer-list');
@@ -320,36 +320,51 @@ export class PlaybackRateChanger extends EventEmitter {
 
     WebUtils.setupTabIndex(DOMElements.playbackRate);
 
-    for (let i = 1; i <= this.maxPlaybackRate * 10; i += 1) {
+    let playbackRateStepSize = this.client.options.playbackRateStepSize;
+    for (let i = playbackRateStepSize / 100; i <= this.maxPlaybackRate; i += (playbackRateStepSize / 100)) {
       ((i) => {
         const el = document.createElement('div');
-        els.push(el);
-        const val = Math.floor(i / 10);
-        const dec = i % 10;
-        el.textContent = `${val}.${dec}`;
+        el.textContent = Number.parseFloat(i);
 
         el.addEventListener('click', (e) => {
-          this.setPlaybackRate(i / 10);
+          this.setPlaybackRate(i);
           e.stopPropagation();
         }, true);
+
+        if (this.playbackRate === i) {
+          el.classList.add('rate-selected');
+        }
+
+        elsMap.set(i, el);
         speedList.appendChild(el);
       })(i);
     }
 
-    els[Math.round(this.playbackRate * 10) - 1].classList.add('rate-selected');
-
-    this.playbackElements = els;
+    this.playbackElements = elsMap;
 
     DOMElements.playbackRate.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown') {
-        this.shiftPlaybackRate(0.1);
+        this.shiftPlaybackRate(this.client.options.playbackRateStepSize / 100);
         e.preventDefault();
         e.stopPropagation();
       } else if (e.key === 'ArrowUp') {
-        this.shiftPlaybackRate(-0.1);
+        this.shiftPlaybackRate(-(this.clilent.options.playbackRateStepSize / 100));
         e.preventDefault();
         e.stopPropagation();
       }
+    });
+
+    DOMElements.playbackRate.addEventListener('wheel', (e) => {
+      let delta = e.deltaY > 1 ? 1 : -1;
+
+      if (!EnvUtils.isMacOS()) {
+        delta = -delta;
+      }
+
+      this.shiftPlaybackRate((this.client.options.playbackRateStepSize / 100) * delta);
+
+      e.preventDefault();
+      e.stopPropagation();
     });
 
     DOMElements.rateMenu.addEventListener('mousedown', (e) => {
@@ -365,20 +380,20 @@ export class PlaybackRateChanger extends EventEmitter {
   }
 
   shiftPlaybackRate(shift) {
-    this.setPlaybackRate(Math.round((this.playbackRate + shift) * 10) / 10);
+    this.setPlaybackRate(this.playbackRate + shift);
   }
 
   setPlaybackRate(rate, noEmit = false) {
-    this.playbackRate = Utils.clamp(rate, 0.1, this.maxPlaybackRate);
     this.playbackElements.forEach((el) => {
       el.classList.remove('rate-selected');
     });
+    this.playbackRate = rate;
 
-    const element = this.playbackElements[Math.round(this.playbackRate * 10) - 1];
-    this.scrollToPosition();
+    let element = this.playbackElements.get(rate);
     element.classList.add('rate-selected');
+    this.scrollToPosition();
 
-    DOMElements.playbackRateBanner.textContent = this.playbackRate.toFixed(1).padStart(1, '0');
+    DOMElements.playbackRateBanner.textContent = this.playbackRate.toFixed(2).padStart(1, '0');
     if (this.playbackRate === 1) {
       DOMElements.playbackRateBanner.style.display = 'none';
     } else {
